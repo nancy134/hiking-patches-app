@@ -67,9 +67,10 @@ export default function AdminMountainsPage() {
 
           const input = {
             name: mtn.name!,
+            // Papa.parse yields strings; the API's Float/Int fields reject them.
             elevation: mtn.elevation ? Number(mtn.elevation) : undefined,
-            latitude: mtn.latitude ?? undefined,
-            longitude: mtn.longitude ?? undefined,
+            latitude: mtn.latitude ? Number(mtn.latitude) : undefined,
+            longitude: mtn.longitude ? Number(mtn.longitude) : undefined,
             city: mtn.city ?? '',
             state: mtn.state ?? '',
           };
