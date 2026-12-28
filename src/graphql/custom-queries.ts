@@ -1,4 +1,5 @@
 import * as APITypes from "../API";
+import type { PatchesByMountainQuery, PatchesByMountainQueryVariables } from "./custom-types";
 
 // Brands a hand-written operation string the same way the generated queries.ts
 // does, so `client.graphql()` picks the typed overload and returns
@@ -340,6 +341,29 @@ export const getMountainPublic = /* GraphQL */ `
     }
   }
 `;
+
+// Patches a mountain counts toward — used on the mountain detail page.
+export const patchesByMountain = /* GraphQL */ `
+  query PatchesByMountain($mountainId: ID!, $limit: Int, $nextToken: String) {
+    patchMountainsByMountain(
+      mountainPatchMountainsId: $mountainId
+      limit: $limit
+      nextToken: $nextToken
+    ) {
+      items {
+        id
+        delisted
+        patch {
+          id
+          name
+          imageUrl
+          status
+        }
+      }
+      nextToken
+    }
+  }
+` as GeneratedQuery<PatchesByMountainQueryVariables, PatchesByMountainQuery>;
 
 // ─── Patch ownership ─────────────────────────────────────────────────────────
 
