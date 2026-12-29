@@ -50,6 +50,8 @@ export default function MountainDetailPage() {
   const [userMountains, setUserMountains] = useState<UserMountain[]>([]);
   const [loadingUserMountains, setLoadingUserMountains] = useState<boolean>(!!user);
   const [modalOpen, setModalOpen] = useState(false);
+  // Google bills per map load, so the map waits until someone asks for it.
+  const [showMap, setShowMap] = useState(false);
 
   // ---------- Load mountain ----------
   useEffect(() => {
@@ -210,7 +212,16 @@ export default function MountainDetailPage() {
         </div>
 
         {mountain.latitude != null && mountain.longitude != null ? (
-          <div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+            {!showMap && (
+              <button
+                type="button"
+                onClick={() => setShowMap(true)}
+                className="px-3 py-1.5 rounded border border-gray-300 bg-white text-sm hover:bg-gray-50"
+              >
+                Show map
+              </button>
+            )}
             <a
               className="text-blue-600 underline"
               href={`https://www.google.com/maps?q=${mountain.latitude},${mountain.longitude}`}
@@ -223,7 +234,7 @@ export default function MountainDetailPage() {
         ) : null}
       </div>
 
-      {mountain.latitude != null && mountain.longitude != null ? (
+      {showMap && mountain.latitude != null && mountain.longitude != null ? (
         <div className="mb-6">
           <PatchMap
             peaks={[
