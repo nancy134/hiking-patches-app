@@ -10,6 +10,7 @@ import {
   useMap,
 } from '@vis.gl/react-google-maps';
 import Link from 'next/link';
+import MapErrorBoundary from '@/components/MapErrorBoundary';
 
 const MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
 const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
@@ -20,6 +21,12 @@ const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
 const DONE = { background: '#16a34a', borderColor: '#15803d', glyphColor: '#bbf7d0' };
 const TODO = { background: '#2563eb', borderColor: '#1d4ed8', glyphColor: '#bfdbfe' };
 const DELISTED = { background: '#eab308', borderColor: '#ca8a06', glyphColor: '#fef9c3' };
+
+const MAP_UNAVAILABLE = (
+  <div className="flex h-[420px] w-full items-center justify-center rounded border bg-gray-50 text-sm text-gray-500">
+    Map unavailable.
+  </div>
+);
 
 export type MapPeak = {
   id: string;
@@ -86,11 +93,7 @@ export default function PatchMap({ peaks, completedIds, patchId }: PatchMapProps
   );
 
   if (!MAPS_KEY) {
-    return (
-      <div className="flex h-[420px] w-full items-center justify-center rounded border bg-gray-50 text-sm text-gray-500">
-        Map unavailable.
-      </div>
-    );
+    return MAP_UNAVAILABLE;
   }
 
   if (plottable.length === 0) {
@@ -114,7 +117,7 @@ export default function PatchMap({ peaks, completedIds, patchId }: PatchMapProps
   );
 
   return (
-    <div>
+    <MapErrorBoundary fallback={MAP_UNAVAILABLE}>
       <div className="h-[420px] w-full overflow-hidden rounded border">
         <APIProvider apiKey={MAPS_KEY}>
           <Map
@@ -183,6 +186,6 @@ export default function PatchMap({ peaks, completedIds, patchId }: PatchMapProps
         {hasTodo && <LegendItem color={TODO.background} label="Not climbed" />}
         {hasDelisted && <LegendItem color={DELISTED.background} label="Delisted" />}
       </div>
-    </div>
+    </MapErrorBoundary>
   );
 }

@@ -16,4 +16,24 @@ test.describe("Mountain detail page (public)", () => {
     await link.click();
     await expect(page.locator("h1")).toHaveText("Northeast 111", { timeout: 15000 });
   });
+
+  test("loads Google Maps only after Show map, and survives a refusal", async ({ page }) => {
+    let mapRequests = 0;
+    page.on("request", (r) => {
+      if (r.url().includes("maps.googleapis.com")) mapRequests++;
+    });
+
+    await page.goto(`/mountain/${MOUNTAIN_ID}`);
+    await expect(page.getByTestId("mountain-patches")).toBeVisible({ timeout: 15000 });
+    expect(mapRequests).toBe(0);
+
+    await page.getByRole("button", { name: "Show map" }).click();
+    await expect(page.locator(".gm-style").first()).toBeVisible({ timeout: 15000 });
+    expect(mapRequests).toBeGreaterThan(0);
+
+    // What Google calls when it rejects the key.
+    await page.evaluate(() => (window as any).gm_authFailure());
+    await expect(page.getByText("Map unavailable.")).toBeVisible();
+    await expect(page.locator("h1")).toHaveText("Mount Liberty");
+  });
 });
