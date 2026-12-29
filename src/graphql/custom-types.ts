@@ -145,3 +145,25 @@ export type ListPatchTrailsWithTrailQuery = {
     nextToken?: string | null,
   } | null,
 };
+
+export type PatchesByMountainQueryVariables = {
+  mountainId: string,
+  limit?: number | null,
+  nextToken?: string | null,
+};
+
+export type PatchesByMountainQuery = {
+  patchMountainsByMountain?:  {
+    items:  Array< {
+      id: string,
+      delisted?: boolean | null,
+      patch?:  {
+        id: string,
+        name: string,
+        imageUrl?: string | null,
+        status?: string | null,
+      } | null,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};

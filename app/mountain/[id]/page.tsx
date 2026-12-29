@@ -25,6 +25,7 @@ import MountainAscentModal from '@/components/MountainAscentModal';
 import PatchMap from '@/components/PatchMap';
 import AllTrailsEmbed from '@/components/AllTrailsEmbed';
 import ReferenceLinks from '@/components/ReferenceLinks';
+import MountainPatches from '@/components/MountainPatches';
 
 const client = generateClient();
 
@@ -271,6 +272,8 @@ export default function MountainDetailPage() {
           )}
         </div>
       </div>
+
+      <MountainPatches mountainId={mountain.id} />
 
       <MountainAscentModal
         open={modalOpen}
