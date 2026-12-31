@@ -14,12 +14,17 @@
  * reference catalogue ids and a per-env Cognito pool, so after the ids change
  * they would point at records that no longer exist.
  *
+ * Pass --keep-users to leave those tables alone. That is safe once the target
+ * already shares prod's ids (true of dev and staging since 2026-09-30); it
+ * refuses to run if any user row would be left pointing at a missing record.
+ *
  * Never touches AppSetting (per-env feature flags such as OWNER_EDITING_ENABLED),
  * AdminNotification or PatchRequest.
  *
  * Usage — prefer the run-*.sh wrappers:
  *   ./run-dev.sh                # dry run
  *   ./run-dev.sh --execute      # apply
+ *   ./run-dev.sh --keep-users   # as above, but keep the target's user rows
  *
  * Refuses to run against prod as a target under any circumstances.
  */
@@ -50,6 +55,10 @@ const SOURCE = process.env.SOURCE_ENV || 'prod';
 const TARGET = process.env.TARGET_ENV;
 const REGION = process.env.AWS_REGION || 'us-east-1';
 const DRY_RUN = !process.argv.includes('--execute');
+const KEEP_USERS = process.argv.includes('--keep-users');
+
+// User-row fields that point at catalogue records.
+const REFS = { patchID: 'Patch', mountainID: 'Mountain', trailID: 'Trail' };
 
 if (!TARGET || !STACKS[TARGET]) {
   console.error(`ERROR: TARGET_ENV must be one of: ${Object.keys(STACKS).join(', ')}`);
@@ -113,7 +122,7 @@ async function batchWrite(tableName, requests) {
   console.log(`Source (read only) : ${SOURCE}`);
   console.log(`Target (REPLACED)  : ${TARGET}`);
   console.log(`Catalogue copied   : ${CATALOGUE.join(', ')}`);
-  console.log(`User rows DELETED  : ${USER_WIPE.join(', ')}`);
+  console.log(`User rows ${KEEP_USERS ? 'KEPT     ' : 'DELETED  '}: ${USER_WIPE.join(', ')}`);
   console.log(`Never touched      : ${UNTOUCHED.join(', ')}`);
   console.log(`Mode               : ${DRY_RUN ? '🔍 DRY RUN (no changes — pass --execute)' : '🚀 EXECUTE'}`);
   console.log('='.repeat(66));
@@ -128,7 +137,8 @@ async function batchWrite(tableName, requests) {
     console.log(`  ${model.padEnd(16)} ${TARGET}: ${String(tgt.length).padStart(4)}  ->  copy ${String(src.length).padStart(4)} from ${SOURCE}`);
   }
 
-  console.log('\nUser rows in the target (deleted, not replaced):');
+  console.log(`\nUser rows in the target (${KEEP_USERS ? 'kept' : 'deleted, not replaced'}):`);
+  let orphans = 0;
   for (const model of USER_WIPE) {
     let tgt = [];
     try {
@@ -137,8 +147,22 @@ async function batchWrite(tableName, requests) {
       console.log(`  ${model.padEnd(16)} — table not found, skipping`);
       continue;
     }
+    if (KEEP_USERS) {
+      const missing = tgt.filter((row) => Object.entries(REFS).some(([field, ref]) => {
+        const id = row[field]?.S;
+        return id && !plan.find((p) => p.model === ref).src.some((it) => it.id.S === id);
+      })).length;
+      orphans += missing;
+      console.log(`  ${model.padEnd(16)} ${TARGET}: ${String(tgt.length).padStart(4)}  ->  keep${missing ? `  (${missing} point at records ${SOURCE} does not have)` : ''}`);
+      continue;
+    }
     plan.push({ model, kind: 'wipe', src: [], tgt });
     console.log(`  ${model.padEnd(16)} ${TARGET}: ${String(tgt.length).padStart(4)}  ->  delete all`);
+  }
+
+  if (orphans) {
+    console.error(`\nERROR: ${orphans} user row(s) would be left pointing at missing records. Nothing was changed.`);
+    process.exit(1);
   }
 
   if (DRY_RUN) {
