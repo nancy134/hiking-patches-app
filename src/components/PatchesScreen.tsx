@@ -73,8 +73,18 @@ export default function PatchesScreen({ variant }: PatchesScreenProps) {
   useEffect(() => {
     (async () => {
       try {
-        const response = await client.graphql({ query: listPatches });
-        let patches = (response?.data?.listPatches?.items || []).filter(Boolean) as Patch[];
+        // Without a limit AppSync returns only the first 100, so follow nextToken.
+        const patches: Patch[] = [];
+        let nextToken: string | null = null;
+        do {
+          const r: any = await client.graphql({
+            query: listPatches,
+            variables: { limit: 1000, ...(nextToken ? { nextToken } : {}) },
+          });
+          const page = r.data?.listPatches;
+          patches.push(...((page?.items ?? []).filter(Boolean) as Patch[]));
+          nextToken = page?.nextToken ?? null;
+        } while (nextToken);
         setAllPatches(patches);
       } catch (e) {
         console.error('Error fetching patches', e);
