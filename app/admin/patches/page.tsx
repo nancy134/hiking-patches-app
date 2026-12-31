@@ -55,8 +55,19 @@ export default function AdminPage() {
   }, []);
 
   const fetchPatches = async () => {
-    const response = await client.graphql({ query: listPatchesAdmin });
-    setPatches(response.data.listPatches.items);
+    // Without a limit AppSync returns only the first 100, so follow nextToken.
+    const all: Patch[] = [];
+    let nextToken: string | null = null;
+    do {
+      const r: any = await client.graphql({
+        query: listPatchesAdmin,
+        variables: { limit: 1000, ...(nextToken ? { nextToken } : {}) },
+      });
+      const page = r.data?.listPatches;
+      all.push(...((page?.items ?? []).filter(Boolean) as Patch[]));
+      nextToken = page?.nextToken ?? null;
+    } while (nextToken);
+    setPatches(all);
   };
 
   const fetchOwnedPatchIds = async () => {
