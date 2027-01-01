@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import { generateClient } from 'aws-amplify/api';
+import { patchDisplayName } from '@/lib/patchYears';
 
 const client = generateClient();
 
@@ -18,6 +19,7 @@ type UserPatchItem = {
   patch?: {
     id: string;
     name: string;
+    yearLabel?: string | null;
     difficulty?: string | null;
   } | null;
 };
@@ -35,6 +37,7 @@ const GQL_userPatchesByUserByPatch = /* GraphQL */ `
         patch {
           id
           name
+          yearLabel
           difficulty
         }
       }
@@ -127,7 +130,7 @@ export default function AdminUserPatchesPage() {
                 {items.map((row) => (
                   <tr key={row.id} className="border-t">
                     <td className="border px-4 py-2 font-medium">
-                      {row.patch?.name ?? (
+                      {patchDisplayName(row.patch) || (
                         <span className="text-gray-400 italic">Unknown patch</span>
                       )}
                     </td>

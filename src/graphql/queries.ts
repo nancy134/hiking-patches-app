@@ -74,6 +74,7 @@ export const getPatch = /* GraphQL */ `query GetPatch($id: ID!) {
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -82,6 +83,7 @@ export const getPatch = /* GraphQL */ `query GetPatch($id: ID!) {
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -97,6 +99,8 @@ export const getPatch = /* GraphQL */ `query GetPatch($id: ID!) {
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -104,6 +108,7 @@ export const getPatch = /* GraphQL */ `query GetPatch($id: ID!) {
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -135,6 +140,7 @@ export const getPatchMountain = /* GraphQL */ `query GetPatchMountain($id: ID!) 
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -143,6 +149,7 @@ export const getPatchMountain = /* GraphQL */ `query GetPatchMountain($id: ID!) 
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -150,9 +157,12 @@ export const getPatchMountain = /* GraphQL */ `query GetPatchMountain($id: ID!) 
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -255,6 +265,7 @@ export const getPatchTrail = /* GraphQL */ `query GetPatchTrail($id: ID!) {
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -263,6 +274,7 @@ export const getPatchTrail = /* GraphQL */ `query GetPatchTrail($id: ID!) {
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -270,9 +282,12 @@ export const getPatchTrail = /* GraphQL */ `query GetPatchTrail($id: ID!) {
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -386,6 +401,7 @@ export const getUserPatch = /* GraphQL */ `query GetUserPatch($id: ID!) {
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -394,6 +410,7 @@ export const getUserPatch = /* GraphQL */ `query GetUserPatch($id: ID!) {
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -401,9 +418,12 @@ export const getUserPatch = /* GraphQL */ `query GetUserPatch($id: ID!) {
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID
@@ -706,6 +726,7 @@ export const listPatches = /* GraphQL */ `query ListPatches(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -714,6 +735,7 @@ export const listPatches = /* GraphQL */ `query ListPatches(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -721,9 +743,12 @@ export const listPatches = /* GraphQL */ `query ListPatches(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     nextToken

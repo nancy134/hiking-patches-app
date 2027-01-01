@@ -78,6 +78,7 @@ export const onCreatePatch = /* GraphQL */ `subscription OnCreatePatch($filter: 
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -86,6 +87,7 @@ export const onCreatePatch = /* GraphQL */ `subscription OnCreatePatch($filter: 
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -101,6 +103,8 @@ export const onCreatePatch = /* GraphQL */ `subscription OnCreatePatch($filter: 
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -108,6 +112,7 @@ export const onCreatePatch = /* GraphQL */ `subscription OnCreatePatch($filter: 
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -144,6 +149,7 @@ export const onCreatePatchMountain = /* GraphQL */ `subscription OnCreatePatchMo
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -152,6 +158,7 @@ export const onCreatePatchMountain = /* GraphQL */ `subscription OnCreatePatchMo
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -159,9 +166,12 @@ export const onCreatePatchMountain = /* GraphQL */ `subscription OnCreatePatchMo
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -261,6 +271,7 @@ export const onCreatePatchTrail = /* GraphQL */ `subscription OnCreatePatchTrail
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -269,6 +280,7 @@ export const onCreatePatchTrail = /* GraphQL */ `subscription OnCreatePatchTrail
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -276,9 +288,12 @@ export const onCreatePatchTrail = /* GraphQL */ `subscription OnCreatePatchTrail
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -381,6 +396,7 @@ export const onCreateUserPatch = /* GraphQL */ `subscription OnCreateUserPatch(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -389,6 +405,7 @@ export const onCreateUserPatch = /* GraphQL */ `subscription OnCreateUserPatch(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -396,9 +413,12 @@ export const onCreateUserPatch = /* GraphQL */ `subscription OnCreateUserPatch(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID
@@ -512,6 +532,7 @@ export const onDeletePatch = /* GraphQL */ `subscription OnDeletePatch($filter: 
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -520,6 +541,7 @@ export const onDeletePatch = /* GraphQL */ `subscription OnDeletePatch($filter: 
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -535,6 +557,8 @@ export const onDeletePatch = /* GraphQL */ `subscription OnDeletePatch($filter: 
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -542,6 +566,7 @@ export const onDeletePatch = /* GraphQL */ `subscription OnDeletePatch($filter: 
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -578,6 +603,7 @@ export const onDeletePatchMountain = /* GraphQL */ `subscription OnDeletePatchMo
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -586,6 +612,7 @@ export const onDeletePatchMountain = /* GraphQL */ `subscription OnDeletePatchMo
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -593,9 +620,12 @@ export const onDeletePatchMountain = /* GraphQL */ `subscription OnDeletePatchMo
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -695,6 +725,7 @@ export const onDeletePatchTrail = /* GraphQL */ `subscription OnDeletePatchTrail
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -703,6 +734,7 @@ export const onDeletePatchTrail = /* GraphQL */ `subscription OnDeletePatchTrail
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -710,9 +742,12 @@ export const onDeletePatchTrail = /* GraphQL */ `subscription OnDeletePatchTrail
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -815,6 +850,7 @@ export const onDeleteUserPatch = /* GraphQL */ `subscription OnDeleteUserPatch(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -823,6 +859,7 @@ export const onDeleteUserPatch = /* GraphQL */ `subscription OnDeleteUserPatch(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -830,9 +867,12 @@ export const onDeleteUserPatch = /* GraphQL */ `subscription OnDeleteUserPatch(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID
@@ -946,6 +986,7 @@ export const onUpdatePatch = /* GraphQL */ `subscription OnUpdatePatch($filter: 
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -954,6 +995,7 @@ export const onUpdatePatch = /* GraphQL */ `subscription OnUpdatePatch($filter: 
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -969,6 +1011,8 @@ export const onUpdatePatch = /* GraphQL */ `subscription OnUpdatePatch($filter: 
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -976,6 +1020,7 @@ export const onUpdatePatch = /* GraphQL */ `subscription OnUpdatePatch($filter: 
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -1012,6 +1057,7 @@ export const onUpdatePatchMountain = /* GraphQL */ `subscription OnUpdatePatchMo
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -1020,6 +1066,7 @@ export const onUpdatePatchMountain = /* GraphQL */ `subscription OnUpdatePatchMo
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -1027,9 +1074,12 @@ export const onUpdatePatchMountain = /* GraphQL */ `subscription OnUpdatePatchMo
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -1129,6 +1179,7 @@ export const onUpdatePatchTrail = /* GraphQL */ `subscription OnUpdatePatchTrail
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -1137,6 +1188,7 @@ export const onUpdatePatchTrail = /* GraphQL */ `subscription OnUpdatePatchTrail
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -1144,9 +1196,12 @@ export const onUpdatePatchTrail = /* GraphQL */ `subscription OnUpdatePatchTrail
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -1249,6 +1304,7 @@ export const onUpdateUserPatch = /* GraphQL */ `subscription OnUpdateUserPatch(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -1257,6 +1313,7 @@ export const onUpdateUserPatch = /* GraphQL */ `subscription OnUpdateUserPatch(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -1264,9 +1321,12 @@ export const onUpdateUserPatch = /* GraphQL */ `subscription OnUpdateUserPatch(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID

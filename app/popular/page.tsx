@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import { Difficulty } from '@/API';
+import { patchDisplayName } from '@/lib/patchYears';
 
 type PatchCounts = {
   inProgress: number;
@@ -14,6 +15,7 @@ type PatchCounts = {
 type PatchSummary = {
   id: string;
   name: string;
+  yearLabel?: string | null;
   description?: string | null;
   imageUrl?: string | null;
   regions?: (string | null)[] | null;
@@ -92,7 +94,7 @@ export default function PopularPage() {
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <h2 className="font-semibold text-lg truncate">{patch.name}</h2>
+                    <h2 className="font-semibold text-lg truncate">{patchDisplayName(patch)}</h2>
                     {patch.regions && patch.regions.length > 0 && (
                       <p className="text-sm text-gray-500">{patch.regions.join(', ')}</p>
                     )}

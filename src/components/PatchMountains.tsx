@@ -16,6 +16,7 @@ import { ListPatchMountainsQueryVariables } from '@/API';
 import { ListPatchMountainsWithMountainQuery as LPWQuery } from '@/graphql/custom-types';
 import Link from 'next/link';
 import PatchMap from '@/components/PatchMap';
+import { inDateWindow } from '@/lib/patchYears';
 
 const client = generateClient();
 
@@ -30,6 +31,9 @@ type UserMountainMap = Record<string, UserMountain[] | undefined>;
 interface PatchMountainProps {
   patchId: string;
   userId?: string;
+  /** Yearly patches: only ascents between these dates count. */
+  startDate?: string | null;
+  endDate?: string | null;
   onProgressShouldRefresh?: () => void;
 }
 
@@ -94,6 +98,8 @@ function Badge({ children }: { children: React.ReactNode }) {
 export default function PatchMountains({
   patchId,
   userId,
+  startDate,
+  endDate,
   onProgressShouldRefresh,
 }: PatchMountainProps) {
   // Derive the item type returned by *your* query (which can include nulls)
@@ -230,9 +236,13 @@ export default function PatchMountains({
     fetchUserMountains();
   }, [userId]);
 
+  // Ascents that count toward this patch. The ascent log still shows every date.
+  const countingAscents = (mountainId: string) =>
+    (userMountainMap[mountainId] ?? []).filter((um) => inDateWindow(um.dateClimbed, { startDate, endDate }));
+
   // helper: completion for a mountain
   const isCompleted = (pm: ItemWithMountain) =>
-    (userMountainMap[pm.mountain.id] ?? []).length > 0;
+    countingAscents(pm.mountain.id).length > 0;
 
   // distinct states for dropdown
   const uniqueStates = useMemo(
@@ -283,7 +293,7 @@ export default function PatchMountains({
     });
 
     return sorted;
-  }, [patchMountains, q, status, stateFilter, userMountainMap, sortBy, sortDir]);
+  }, [patchMountains, q, status, stateFilter, userMountainMap, sortBy, sortDir, startDate, endDate]);
 
   // Collapse back to the short list whenever the filters/sort change
   useEffect(() => {
@@ -300,7 +310,7 @@ export default function PatchMountains({
     () =>
       new Set(visibleMountains.filter(isCompleted).map((pm) => pm.mountain.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visibleMountains, userMountainMap]
+    [visibleMountains, userMountainMap, startDate, endDate]
   );
 
   const handleSave = async (newDates: string[]) => {
@@ -351,7 +361,7 @@ export default function PatchMountains({
         });
       }
 
-      if (datesToAdd.length > 0) {
+      if (datesToAdd.some((d) => inDateWindow(d, { startDate, endDate }))) {
         await ensureUserPatchInProgress(userId, patchId).catch(console.error);
       }
     } catch (e) {
@@ -512,7 +522,7 @@ export default function PatchMountains({
           <tbody>
             {displayedMountains.map((pm, idx) => {
               const mountain = pm.mountain!;
-              const userMountains = userMountainMap[mountain.id] || [];
+              const userMountains = countingAscents(mountain.id);
 
               return (
                 <tr key={mountain.id} className="border-t">

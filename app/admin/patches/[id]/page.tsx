@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useRouter } from 'next/router';
 import { generateClient } from 'aws-amplify/api';
 import { getPatch } from '@/graphql/queries';
+import { patchDisplayName } from '@/lib/patchYears';
 import { Patch, Mountain } from '@/API';
 import Header from '@/components/Header';
 import { useAuth } from '@/context/auth-context';
@@ -71,7 +72,7 @@ export default function AdminPatchDetailPage() {
   return (
     <div className="p-6 max-w-5xl mx-auto">
       <Header />
-      <h1 className="text-2xl font-bold mb-4">Patch Details for {patch.name}</h1>
+      <h1 className="text-2xl font-bold mb-4">Patch Details for {patchDisplayName(patch)}</h1>
       <MountainSelector patchId={id}/>
       <TrailSelector patchId={patch.id} />
     </div>

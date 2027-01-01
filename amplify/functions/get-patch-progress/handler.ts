@@ -5,6 +5,7 @@ import { SignatureV4 } from '@aws-sdk/signature-v4';
 import { Sha256 } from '@aws-crypto/sha256-js';
 import { HttpRequest } from '@aws-sdk/protocol-http';
 import { defaultProvider } from '@aws-sdk/credential-provider-node';
+import { inDateWindow, trailInWindow, type DateWindow } from '../../../src/lib/patchYears';
 
 const HIKES_TZ = process.env.HIKES_TZ || 'America/New_York';
 
@@ -80,7 +81,7 @@ function toNumOrNull(v: unknown): number | null {
 /** ---- GraphQL operations ---- */
 const GQL_getPatch = `
   query GetPatch($id: ID!) {
-    getPatch(id: $id) { id completionRule }
+    getPatch(id: $id) { id completionRule startDate endDate }
   }
 `;
 const GQL_patchMountainsByPatch = `
@@ -243,8 +244,8 @@ interface CombinedItem {
 }
 
 /** ---- Fetchers ---- */
-async function fetchPatch(patchId: string): Promise<{ id?: string; completionRule?: unknown }> {
-  const data = await graphQL<{ getPatch: { id: string; completionRule: unknown } | null }>(GQL_getPatch, { id: patchId });
+async function fetchPatch(patchId: string): Promise<{ id?: string; completionRule?: unknown } & DateWindow> {
+  const data = await graphQL<{ getPatch: ({ id: string; completionRule: unknown } & DateWindow) | null }>(GQL_getPatch, { id: patchId });
   return data.getPatch ?? {};
 }
 async function fetchAllPatchMountains(patchId: string): Promise<PatchMountainItem[]> {
@@ -396,28 +397,34 @@ function sumRequiredTrailMiles(items: CombinedItem[]): number {
 }
 
 /** ---- Per-patch progress ---- */
-async function progressForPatch(patchId: string, userId: string): Promise<PatchProgress> {
-  const [patch, patchMountains, patchTrails, userMountains, userTrails] = await Promise.all([
+type TrailRecord = { dateCompleted: string | null; milesRemaining: number | null };
+
+async function progressForPatch(
+  patchId: string,
+  userId: string,
+  userMountains: UserMountainItem[],
+  userTrails: UserTrailItem[]
+): Promise<PatchProgress> {
+  const [patch, patchMountains, patchTrails] = await Promise.all([
     fetchPatch(patchId),
     fetchAllPatchMountains(patchId),
     fetchAllPatchTrails(patchId),
-    fetchAllUserMountains(userId),
-    fetchAllUserTrails(userId),
   ]);
 
   const rule = normalizeRule(patch?.completionRule);
 
+  // Yearly patches count only what was done between their start and end dates.
   const ascentsByMountain = new Map<string, (string | null)[]>();
   for (const u of userMountains) {
     const mid = u.mountainID;
-    if (!mid) continue;
+    if (!mid || !inDateWindow(u.dateClimbed, patch)) continue;
     if (!ascentsByMountain.has(mid)) ascentsByMountain.set(mid, []);
     ascentsByMountain.get(mid)!.push(u.dateClimbed || null);
   }
-  const trailById = new Map<string, { dateCompleted: string | null; milesRemaining: number | null }>();
+  const trailById = new Map<string, TrailRecord>();
   for (const ut of userTrails) {
     const tid = ut.trailID;
-    if (!tid) continue;
+    if (!tid || !trailInWindow(ut, patch)) continue;
     trailById.set(tid, { dateCompleted: ut.dateCompleted || null, milesRemaining: ut.milesRemaining });
   }
 
@@ -481,90 +488,11 @@ async function progressForPatch(patchId: string, userId: string): Promise<PatchP
 async function batchProgress(patchIds: string[], userId: string): Promise<PatchProgress[]> {
   const [userMountains, userTrails] = await Promise.all([fetchAllUserMountains(userId), fetchAllUserTrails(userId)]);
 
-  const ascentsByMountain = new Map<string, (string | null)[]>();
-  for (const u of userMountains) {
-    const mid = u.mountainID;
-    if (!mid) continue;
-    if (!ascentsByMountain.has(mid)) ascentsByMountain.set(mid, []);
-    ascentsByMountain.get(mid)!.push(u.dateClimbed || null);
-  }
-  const trailById = new Map<string, { dateCompleted: string | null; milesRemaining: number | null }>();
-  for (const ut of userTrails) {
-    const tid = ut.trailID;
-    if (!tid) continue;
-    trailById.set(tid, { dateCompleted: ut.dateCompleted || null, milesRemaining: ut.milesRemaining });
-  }
-
-  const hasAnyAscent = (mid: string) => ascentsByMountain.has(mid);
-  const hasAstronomicalWinterAscent = (mid: string) => {
-    const arr = ascentsByMountain.get(mid);
-    if (!arr || arr.length === 0) return false;
-    return arr.some((d) => d && isAstronomicalWinterLocalDay(d, HIKES_TZ));
-  };
-
   const pool = 5;
-  const chunks: string[][] = [];
-  for (let i = 0; i < patchIds.length; i += pool) chunks.push(patchIds.slice(i, i + pool));
-
   const results: PatchProgress[] = [];
-  for (const group of chunks) {
-    const part = await Promise.all(
-      group.map(async (patchId): Promise<PatchProgress> => {
-        const [patch, patchMountains, patchTrails] = await Promise.all([
-          fetchPatch(patchId),
-          fetchAllPatchMountains(patchId),
-          fetchAllPatchTrails(patchId),
-        ]);
-        const rule = normalizeRule(patch?.completionRule);
-
-        const isMountainDone = (mid: string) => (rule.winterOnly ? hasAstronomicalWinterAscent(mid) : hasAnyAscent(mid));
-        const isTrailDone = (trailId: string) => {
-          const ut = trailById.get(trailId);
-          if (!ut) return false;
-          if (ut.dateCompleted) return true;
-          if (ut.milesRemaining == null) return false;
-          const rem = Number(ut.milesRemaining);
-          return Number.isFinite(rem) && rem <= 0;
-        };
-        const isEligibleMountain = (it: CombinedItem) => it.kind === 'm' && !it.delisted;
-
-        const items: CombinedItem[] = [
-          ...patchMountains.map((r) => ({ kind: 'm' as const, id: r.mountainPatchMountainsId ?? '', delisted: !!r.delisted })),
-          ...patchTrails.map((r) => ({
-            kind: 't' as const,
-            id: r.trailPatchTrailsId ?? '',
-            requiredMiles: r.requiredMiles ?? null,
-            trail: { lengthMiles: r.trail?.lengthMiles ?? null },
-          })),
-        ].filter((x) => !!x.id);
-
-        if (rule.type === 'trailMilesTarget') {
-          const totalDone = sumTrailMilesCompleted(items, trailById);
-          const denom = Math.max(1, rule.miles!);
-          const completed = Math.min(totalDone, denom);
-          const percent = Math.floor((completed / denom) * 100);
-          const winterNote = rule.winterOnly ? 'Winter-only (astronomical)' : undefined;
-          return { patchId, userId, completed, denom, percent, note: winterNote ?? 'Trail miles target' };
-        }
-
-        const hasMountains = items.some((it) => it.kind === 'm');
-        const hasTrails = items.some((it) => it.kind === 't');
-
-        if (!hasMountains && hasTrails && rule.type === 'default') {
-          const denom = Math.max(1, sumRequiredTrailMiles(items));
-          const completed = Math.min(sumTrailMilesCompleted(items, trailById), denom);
-          const percent = Math.floor((completed / denom) * 100);
-          const winterNote = rule.winterOnly ? 'Winter-only (astronomical)' : undefined;
-          return { patchId, userId, completed, denom, percent, note: winterNote ?? 'All trail miles' };
-        }
-
-        const { completed, denom, percent, note } = computeCombinedPercent(rule, items, { isMountainDone, isTrailDone, isEligibleMountain });
-        const winterNote = rule.winterOnly ? (note ? `${note}; Winter-only (astronomical)` : 'Winter-only (astronomical)') : note;
-
-        return { patchId, userId, completed, denom, percent, note: winterNote };
-      })
-    );
-    results.push(...part);
+  for (let i = 0; i < patchIds.length; i += pool) {
+    const group = patchIds.slice(i, i + pool);
+    results.push(...(await Promise.all(group.map((id) => progressForPatch(id, userId, userMountains, userTrails)))));
   }
   return results;
 }
@@ -575,7 +503,7 @@ export const handler: AppSyncResolverHandler<PatchProgressArgs, PatchProgress | 
   if (!args.userId) throw new Error('userId is required.');
   ensureCallerIsUserOrAdmin(event.identity as AppSyncIdentityCognito | null | undefined, args.userId);
 
-  if (args.patchId) return progressForPatch(args.patchId, args.userId);
+  if (args.patchId) return (await batchProgress([args.patchId], args.userId))[0];
   if (Array.isArray(args.patchIds)) return batchProgress(args.patchIds, args.userId);
   throw new Error('Provide either patchId or patchIds.');
 };

@@ -1,6 +1,7 @@
 // app/patch/[id]/page.tsx
 import type { Metadata } from 'next';
 import PatchDetailClient from './PatchDetailClient';
+import { patchDisplayName } from '@/lib/patchYears';
 import { appSyncUrl as APPSYNC_URL, appSyncApiKey as APPSYNC_API_KEY } from '@/lib/config';
 
 // Minimal query just for metadata
@@ -9,6 +10,7 @@ const GET_PATCH_FOR_META = /* GraphQL */ `
     getPatch(id: $id) {
       id
       name
+      yearLabel
       description
       imageUrl
     }
@@ -48,7 +50,7 @@ export async function generateMetadata(
       };
     }
 
-    const title = `${patch.name} — Hiking Patches`;
+    const title = `${patchDisplayName(patch)} — Hiking Patches`;
     const description =
       patch.description ?? 'View details and progress for this hiking patch.';
     const imageUrl: string | undefined = patch.imageUrl || undefined;
