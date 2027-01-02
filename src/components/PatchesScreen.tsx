@@ -14,6 +14,7 @@ import { useAuth } from '@/context/auth-context';
 import FiltersDialog from '@/components/FiltersDialog';
 import PatchBoardModal from '@/components/PatchBoardModal';
 import { PatchBoardItem } from '@/lib/patchBoardImage';
+import { otherEditionIds, patchDisplayName } from '@/lib/patchYears';
 
 const client = generateClient();
 const ITEMS_PER_PAGE = 16;
@@ -162,7 +163,7 @@ export default function PatchesScreen({ variant }: PatchesScreenProps) {
         const patch = patchById.get(up.patchID);
         return {
           id: up.patchID,
-          name: patch?.name ?? 'Patch',
+          name: patchDisplayName(patch) || 'Patch',
           imageUrl: up.imageUrl || patch?.imageUrl,
           status: 'Completed' as const,
           dateCompleted: up.dateCompleted,
@@ -177,23 +178,31 @@ export default function PatchesScreen({ variant }: PatchesScreenProps) {
         const patch = patchById.get(up.patchID);
         return {
           id: up.patchID,
-          name: patch?.name ?? 'Patch',
+          name: patchDisplayName(patch) || 'Patch',
           imageUrl: up.imageUrl || patch?.imageUrl,
           status: 'In Progress' as const,
         };
       });
   }, [userPatches, patchById]);
 
+  // Past years of yearly patches: reachable from the patch page, and listed only
+  // when showing the hiker's own patches.
+  const otherYears = useMemo(() => otherEditionIds(allPatches), [allPatches]);
+
   // ------------- public-first filtering/sorting -------------
   useEffect(() => {
     startTransition(() => {
       let next = allPatches;
 
+      if (!(onlyMyPatches && user)) {
+        next = next.filter((p) => !otherYears.has(p.id));
+      }
+
       // Search by name OR description
       if (searchTerm.trim()) {
         const q = norm(searchTerm.trim());
         next = next.filter((p) => {
-          const name = norm(p.name as unknown as string);
+          const name = norm(patchDisplayName(p));
           const desc = norm((p as any).description ?? '');
           return name.includes(q) || desc.includes(q);
         });
@@ -252,6 +261,7 @@ export default function PatchesScreen({ variant }: PatchesScreenProps) {
     });
   }, [
     allPatches,
+    otherYears,
     searchTerm,
     selectedRegion,
     selectedDifficulty,

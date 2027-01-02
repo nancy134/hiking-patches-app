@@ -86,6 +86,7 @@ export const createPatch = /* GraphQL */ `mutation CreatePatch(
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -94,6 +95,7 @@ export const createPatch = /* GraphQL */ `mutation CreatePatch(
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -109,6 +111,8 @@ export const createPatch = /* GraphQL */ `mutation CreatePatch(
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -116,6 +120,7 @@ export const createPatch = /* GraphQL */ `mutation CreatePatch(
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -153,6 +158,7 @@ export const createPatchMountain = /* GraphQL */ `mutation CreatePatchMountain(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -161,6 +167,7 @@ export const createPatchMountain = /* GraphQL */ `mutation CreatePatchMountain(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -168,9 +175,12 @@ export const createPatchMountain = /* GraphQL */ `mutation CreatePatchMountain(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -273,6 +283,7 @@ export const createPatchTrail = /* GraphQL */ `mutation CreatePatchTrail(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -281,6 +292,7 @@ export const createPatchTrail = /* GraphQL */ `mutation CreatePatchTrail(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -288,9 +300,12 @@ export const createPatchTrail = /* GraphQL */ `mutation CreatePatchTrail(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -396,6 +411,7 @@ export const createUserPatch = /* GraphQL */ `mutation CreateUserPatch(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -404,6 +420,7 @@ export const createUserPatch = /* GraphQL */ `mutation CreateUserPatch(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -411,9 +428,12 @@ export const createUserPatch = /* GraphQL */ `mutation CreateUserPatch(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID
@@ -535,6 +555,7 @@ export const deletePatch = /* GraphQL */ `mutation DeletePatch(
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -543,6 +564,7 @@ export const deletePatch = /* GraphQL */ `mutation DeletePatch(
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -558,6 +580,8 @@ export const deletePatch = /* GraphQL */ `mutation DeletePatch(
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -565,6 +589,7 @@ export const deletePatch = /* GraphQL */ `mutation DeletePatch(
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -602,6 +627,7 @@ export const deletePatchMountain = /* GraphQL */ `mutation DeletePatchMountain(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -610,6 +636,7 @@ export const deletePatchMountain = /* GraphQL */ `mutation DeletePatchMountain(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -617,9 +644,12 @@ export const deletePatchMountain = /* GraphQL */ `mutation DeletePatchMountain(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -722,6 +752,7 @@ export const deletePatchTrail = /* GraphQL */ `mutation DeletePatchTrail(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -730,6 +761,7 @@ export const deletePatchTrail = /* GraphQL */ `mutation DeletePatchTrail(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -737,9 +769,12 @@ export const deletePatchTrail = /* GraphQL */ `mutation DeletePatchTrail(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -845,6 +880,7 @@ export const deleteUserPatch = /* GraphQL */ `mutation DeleteUserPatch(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -853,6 +889,7 @@ export const deleteUserPatch = /* GraphQL */ `mutation DeleteUserPatch(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -860,9 +897,12 @@ export const deleteUserPatch = /* GraphQL */ `mutation DeleteUserPatch(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID
@@ -984,6 +1024,7 @@ export const updatePatch = /* GraphQL */ `mutation UpdatePatch(
     createdAt
     description
     difficulty
+    endDate
     facebookUrl
     formUrl
     hasPeaks
@@ -992,6 +1033,7 @@ export const updatePatch = /* GraphQL */ `mutation UpdatePatch(
     id
     imageUrl
     isPurchasable
+    isYearly
     latitude
     longitude
     name
@@ -1007,6 +1049,8 @@ export const updatePatch = /* GraphQL */ `mutation UpdatePatch(
     purchaseUrl
     regions
     seasons
+    seriesKey
+    startDate
     status
     updatedAt
     userPatches {
@@ -1014,6 +1058,7 @@ export const updatePatch = /* GraphQL */ `mutation UpdatePatch(
       __typename
     }
     websiteUrl
+    yearLabel
     __typename
   }
 }
@@ -1051,6 +1096,7 @@ export const updatePatchMountain = /* GraphQL */ `mutation UpdatePatchMountain(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -1059,6 +1105,7 @@ export const updatePatchMountain = /* GraphQL */ `mutation UpdatePatchMountain(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -1066,9 +1113,12 @@ export const updatePatchMountain = /* GraphQL */ `mutation UpdatePatchMountain(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchMountainsId
@@ -1171,6 +1221,7 @@ export const updatePatchTrail = /* GraphQL */ `mutation UpdatePatchTrail(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -1179,6 +1230,7 @@ export const updatePatchTrail = /* GraphQL */ `mutation UpdatePatchTrail(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -1186,9 +1238,12 @@ export const updatePatchTrail = /* GraphQL */ `mutation UpdatePatchTrail(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchPatchTrailsId
@@ -1294,6 +1349,7 @@ export const updateUserPatch = /* GraphQL */ `mutation UpdateUserPatch(
       createdAt
       description
       difficulty
+      endDate
       facebookUrl
       formUrl
       hasPeaks
@@ -1302,6 +1358,7 @@ export const updateUserPatch = /* GraphQL */ `mutation UpdateUserPatch(
       id
       imageUrl
       isPurchasable
+      isYearly
       latitude
       longitude
       name
@@ -1309,9 +1366,12 @@ export const updateUserPatch = /* GraphQL */ `mutation UpdateUserPatch(
       purchaseUrl
       regions
       seasons
+      seriesKey
+      startDate
       status
       updatedAt
       websiteUrl
+      yearLabel
       __typename
     }
     patchID

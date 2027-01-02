@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { generateClient } from 'aws-amplify/api';
 import { patchesByMountain } from '@/graphql/custom-queries';
 import { PatchStatus } from '@/graphql/custom-types';
+import { fetchEditions } from '@/lib/patchEditions';
+import { otherEditionIds, patchDisplayName } from '@/lib/patchYears';
 
 const client = generateClient();
 
@@ -19,6 +21,7 @@ type MountainPatch = {
 async function fetchPatches(mountainId: string): Promise<MountainPatch[]> {
   // Keyed by patch id so a mountain attached twice to one patch lists it once.
   const byId = new Map<string, MountainPatch>();
+  const seriesKeys = new Set<string>();
   let nextToken: string | null | undefined = null;
 
   do {
@@ -31,13 +34,18 @@ async function fetchPatches(mountainId: string): Promise<MountainPatch[]> {
       if (patch.status === PatchStatus.DRAFT || patch.status === PatchStatus.ARCHIVED) continue;
       byId.set(patch.id, {
         id: patch.id,
-        name: patch.name,
+        name: patchDisplayName(patch),
         imageUrl: patch.imageUrl,
         delisted: !!item?.delisted,
       });
+      if (patch.seriesKey) seriesKeys.add(patch.seriesKey);
     }
     nextToken = page?.nextToken;
   } while (nextToken);
+
+  // Show only the current year of a yearly patch. This needs every year, not just
+  // the ones with this mountain: a peak dropped this year shouldn't show last year's.
+  for (const id of otherEditionIds(await fetchEditions([...seriesKeys]))) byId.delete(id);
 
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

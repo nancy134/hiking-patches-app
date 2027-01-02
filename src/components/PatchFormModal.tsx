@@ -55,6 +55,12 @@ export default function PatchFormModal({
   const [isPurchasable, setIsPurchasable] = useState<boolean>(false); // NEW
   const [status, setStatus] = useState<PatchStatus>(PatchStatus.PUBLISHED);
   const [seasons, setSeasons] = useState<Season[]>([]);
+  // Yearly patches only
+  const [isYearly, setIsYearly] = useState(false);
+  const [seriesKey, setSeriesKey] = useState('');
+  const [yearLabel, setYearLabel] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   // --- Completion Rule editor state ---
   const [ruleType, setRuleType] = useState<RuleType>('default');
@@ -84,6 +90,11 @@ export default function PatchFormModal({
       const s = (patch as any).status as PatchStatus | null | undefined;
       setStatus(s ?? PatchStatus.PUBLISHED);
       setSeasons(((patch as any).seasons ?? []).filter(Boolean) as Season[]);
+      setIsYearly(patch.isYearly ?? false);
+      setSeriesKey(patch.seriesKey ?? '');
+      setYearLabel(patch.yearLabel ?? '');
+      setStartDate(patch.startDate ?? '');
+      setEndDate(patch.endDate ?? '');
 
       // Parse completionRule (can be object or JSON string from AppSync)
       const raw = (patch as any)?.completionRule as unknown;
@@ -132,6 +143,11 @@ export default function PatchFormModal({
       setRegions([]);
       setDifficulty('');
       setSeasons([]);
+      setIsYearly(false);
+      setSeriesKey('');
+      setYearLabel('');
+      setStartDate('');
+      setEndDate('');
       setLatitude(null);
       setLongitude(null);
       setPopularity(null);
@@ -196,6 +212,11 @@ export default function PatchFormModal({
     setUrlErrors(errs as Record<string, string>);
     if (Object.keys(errs).length > 0) return;
 
+    if (isYearly && startDate && endDate && endDate < startDate) {
+      setSaveError('The last day that counts must be after the first day.');
+      return;
+    }
+
     setSaveError(null);
     setLoading(true);
     try {
@@ -232,6 +253,12 @@ export default function PatchFormModal({
         status,
         seasons: seasons.length ? seasons : undefined,
         completionRule: completionRuleToSend, // saved as AWSJSON
+        isYearly,
+        // Unticking "Yearly patch" takes the patch out of its group.
+        seriesKey: (isYearly && seriesKey.trim()) || null,
+        yearLabel: (isYearly && yearLabel.trim()) || null,
+        startDate: (isYearly && startDate) || null,
+        endDate: (isYearly && endDate) || null,
       };
 
       if (patch?.id) {
@@ -455,6 +482,56 @@ export default function PatchFormModal({
               <p className="text-xs text-gray-500">
                 Draft patches are only visible in the Admin screens. Published patches appear on the Home page.
               </p>
+            </div>
+            <div className="rounded border p-3 space-y-2">
+              <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                <input type="checkbox" checked={isYearly} onChange={(e) => setIsYearly(e.target.checked)} />
+                Yearly patch
+              </label>
+              <p className="text-xs text-gray-500">
+                Tick this if the patch changes every year or season. It adds &quot;Start new year&quot; to the patch list,
+                which fills in the boxes below for you.
+              </p>
+              {isYearly && (
+                <>
+                  <input
+                    type="text"
+                    value={seriesKey}
+                    onChange={(e) => setSeriesKey(e.target.value)}
+                    placeholder="Group name"
+                    aria-label="Group name"
+                    className="w-full p-2 border rounded"
+                  />
+                  <input
+                    type="text"
+                    value={yearLabel}
+                    onChange={(e) => setYearLabel(e.target.value)}
+                    placeholder="Year shown, such as 2027"
+                    aria-label="Year shown"
+                    className="w-full p-2 border rounded"
+                  />
+                  <div className="flex gap-2">
+                    <label className="w-full text-xs text-gray-500">
+                      First day that counts
+                      <input
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="w-full p-2 border rounded text-sm text-gray-900"
+                      />
+                    </label>
+                    <label className="w-full text-xs text-gray-500">
+                      Last day that counts
+                      <input
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        className="w-full p-2 border rounded text-sm text-gray-900"
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex gap-2">
               <input

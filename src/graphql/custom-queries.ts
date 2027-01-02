@@ -1,5 +1,5 @@
 import * as APITypes from "../API";
-import type { PatchesByMountainQuery, PatchesByMountainQueryVariables } from "./custom-types";
+import type { ListPatchEditionsQuery, PatchesByMountainQuery, PatchesByMountainQueryVariables } from "./custom-types";
 
 // Brands a hand-written operation string the same way the generated queries.ts
 // does, so `client.graphql()` picks the typed overload and returns
@@ -85,6 +85,10 @@ export const getPatchWithMountainsPaged = /* GraphQL */ `
       hasTrails
       completionRule
       isPurchasable
+      seriesKey
+      yearLabel
+      startDate
+      endDate
       patchMountains(limit: $limit, nextToken: $nextToken) {
         items {
           id
@@ -358,12 +362,34 @@ export const patchesByMountain = /* GraphQL */ `
           name
           imageUrl
           status
+          seriesKey
+          yearLabel
+          startDate
+          endDate
         }
       }
       nextToken
     }
   }
 ` as GeneratedQuery<PatchesByMountainQueryVariables, PatchesByMountainQuery>;
+
+// Just enough of each patch to work out which edition of a yearly patch is current.
+export const listPatchEditions = /* GraphQL */ `
+  query ListPatchEditions($filter: ModelPatchFilterInput, $limit: Int, $nextToken: String) {
+    listPatches(filter: $filter, limit: $limit, nextToken: $nextToken) {
+      items {
+        id
+        name
+        status
+        seriesKey
+        yearLabel
+        startDate
+        endDate
+      }
+      nextToken
+    }
+  }
+` as GeneratedQuery<APITypes.ListPatchesQueryVariables, ListPatchEditionsQuery>;
 
 // ─── Patch ownership ─────────────────────────────────────────────────────────
 
@@ -460,6 +486,11 @@ export const listPatchesAdmin = /* GraphQL */ `
         isPurchasable
         status
         seasons
+        isYearly
+        seriesKey
+        yearLabel
+        startDate
+        endDate
         createdAt
         updatedAt
         __typename

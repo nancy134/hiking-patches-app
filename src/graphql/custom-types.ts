@@ -162,8 +162,29 @@ export type PatchesByMountainQuery = {
         name: string,
         imageUrl?: string | null,
         status?: string | null,
+        seriesKey?: string | null,
+        yearLabel?: string | null,
+        startDate?: string | null,
+        endDate?: string | null,
       } | null,
     } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type PatchEdition = {
+  id: string,
+  name: string,
+  status?: string | null,
+  seriesKey?: string | null,
+  yearLabel?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+};
+
+export type ListPatchEditionsQuery = {
+  listPatches?:  {
+    items:  Array< PatchEdition | null >,
     nextToken?: string | null,
   } | null,
 };

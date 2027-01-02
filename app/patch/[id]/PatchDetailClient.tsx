@@ -23,10 +23,12 @@ import ReferenceLinks from '@/components/ReferenceLinks';
 import PatchProgress from '@/components/PatchProgress';
 import ProgressSummary from '@/components/ProgressSummary';
 import PatchTrails from '@/components/PatchTrails';
+import PatchYears from '@/components/PatchYears';
 import PatchGrid from '@/components/PatchGrid';
 import { usePatchProgressSummary } from '@/hooks/usePatchProgressSummary';
 import { useRelatedPatches } from '@/hooks/useRelatedPatches';
 import { useOwnerEditingEnabled } from '@/lib/featureFlags';
+import { formatWindow, hasDateWindow, patchDisplayName } from '@/lib/patchYears';
 
 type UserMountainMap = {
   [mountainID: string]: UserMountain[];
@@ -323,7 +325,8 @@ export default function PatchDetailClient({ id }: { id: string }) {
 
         <div className="flex flex-col md:flex-row md:items-start gap-6 mb-6">
           <div className="flex-1">
-            <h1 className="text-3xl font-bold mb-2">{patch.name}</h1>
+            <h1 className="text-3xl font-bold mb-2">{patchDisplayName(patch)}</h1>
+            {patch.seriesKey && <PatchYears patchId={patch.id} seriesKey={patch.seriesKey} />}
             <p className="text-lg mb-2">{patch.description}</p>
 
             {Array.isArray(patch.regions) && patch.regions.length > 0 && (
@@ -385,6 +388,12 @@ export default function PatchDetailClient({ id }: { id: string }) {
           }}
         />
 
+        {hasDateWindow(patch) && (
+          <p className="mt-6 text-sm text-gray-700" data-testid="patch-window">
+            <strong>Dates that count:</strong> {formatWindow(patch)}
+          </p>
+        )}
+
         {user ? (
           <>
             {(!!patch.hasPeaks || !!patch.hasTrails) && (
@@ -408,6 +417,8 @@ export default function PatchDetailClient({ id }: { id: string }) {
                 <PatchMountains
                   patchId={patch.id}
                   userId={user.userId}
+                  startDate={patch.startDate}
+                  endDate={patch.endDate}
                   onProgressShouldRefresh={() => { refreshProgress(); fetchUserPatch(); }}
                 />
               </div>
@@ -418,6 +429,8 @@ export default function PatchDetailClient({ id }: { id: string }) {
                 <PatchTrails
                   patchId={patch.id}
                   userId={user.userId}
+                  startDate={patch.startDate}
+                  endDate={patch.endDate}
                   onProgressShouldRefresh={() => { refreshProgress(); fetchUserPatch(); }}
                 />
               </div>

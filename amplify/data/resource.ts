@@ -61,6 +61,13 @@ const schema = a.schema({
       isPurchasable: a.boolean(),
       status: a.string().default('PUBLISHED'),
       seasons: a.ref('Season').array(),
+      // Yearly patches only: one record per edition, grouped by seriesKey. Climbs
+      // outside startDate–endDate don't count. See src/lib/patchYears.ts.
+      isYearly: a.boolean(),
+      seriesKey: a.string(),
+      yearLabel: a.string(),
+      startDate: a.date(),
+      endDate: a.date(),
       userPatches: a.hasMany('UserPatch', 'patchID'),
       patchMountains: a.hasMany('PatchMountain', 'patchPatchMountainsId'),
       patchTrails: a.hasMany('PatchTrail', 'patchPatchTrailsId'),

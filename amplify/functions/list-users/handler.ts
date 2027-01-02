@@ -106,7 +106,7 @@ const GQL_listUserPatchesTracking = `
 `;
 const GQL_getPatchPublic = `
   query GetPatch($id: ID!) {
-    getPatch(id: $id) { id name description imageUrl regions difficulty status }
+    getPatch(id: $id) { id name yearLabel description imageUrl regions difficulty status }
   }
 `;
 const GQL_userMountainsByUser = `

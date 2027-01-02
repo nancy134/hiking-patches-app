@@ -13,6 +13,7 @@ import type { Trail, PatchTrail, ListUserTrailsQuery, UserTrail } from '@/API';
 import type { ListPatchTrailsWithTrailQuery } from '@/graphql/custom-types';
 
 import TrailProgressModal from '@/components/TrailProgressModal';
+import { trailInWindow } from '@/lib/patchYears';
 
 const client = generateClient();
 
@@ -42,10 +43,15 @@ function fmtMiles(n: number | null | undefined) {
 export default function PatchTrails({
   patchId,
   userId,
+  startDate,
+  endDate,
   onProgressShouldRefresh,
 }: {
   patchId: string;
   userId?: string;
+  /** Yearly patches: only trails done between these dates count. */
+  startDate?: string | null;
+  endDate?: string | null;
   onProgressShouldRefresh?: () => void; // NEW: ask parent to refresh lambda progress
 }) {
   const [rows, setRows] = useState<ItemWithTrail[]>([]);
@@ -125,12 +131,12 @@ export default function PatchTrails({
     return rows.filter((r) => {
       const matchesQ = !qn || (r.trail.name ?? '').toLowerCase().includes(qn);
 
-      const done = !!userMap[r.trail.id]?.dateCompleted;
+      const done = !!trailInWindow(userMap[r.trail.id], { startDate, endDate })?.dateCompleted;
       const matchesStatus = status === 'all' ? true : status === 'done' ? done : !done;
 
       return matchesQ && matchesStatus;
     });
-  }, [rows, q, status, userMap]);
+  }, [rows, q, status, userMap, startDate, endDate]);
 
   // Collapse back to the short list whenever the filters change
   useEffect(() => {
@@ -162,7 +168,9 @@ export default function PatchTrails({
           variables: { input: fields },
           authMode: 'userPool',
         });
-        await ensureUserPatchInProgress(userId, patchId).catch(console.error);
+        if (trailInWindow({ dateCompleted: payload.dateCompleted }, { startDate, endDate })) {
+          await ensureUserPatchInProgress(userId, patchId).catch(console.error);
+        }
       } else if (clearingDateCompleted) {
         await client.graphql({
           query: deleteUserTrailMinimal,
@@ -263,7 +271,7 @@ export default function PatchTrails({
           <tbody>
             {displayed.map((pt, idx) => {
               const t = pt.trail!;
-              const ut = userMap[t.id];
+              const ut = trailInWindow(userMap[t.id], { startDate, endDate });
 
               const lengthMi = t.lengthMiles != null && Number.isFinite(Number(t.lengthMiles))
                 ? Number(t.lengthMiles)
@@ -327,7 +335,7 @@ export default function PatchTrails({
                         className="text-blue-600 hover:underline text-sm disabled:opacity-50"
                         disabled={loadingUser}
                       >
-                        {ut ? 'Update' : 'Log Progress'}
+                        {userMap[t.id] ? 'Update' : 'Log Progress'}
                       </button>
                     </td>
                   )}

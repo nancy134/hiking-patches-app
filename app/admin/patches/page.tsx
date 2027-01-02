@@ -14,6 +14,8 @@ import { s3Bucket as bucket, s3Region as region } from '@/lib/config';
 import { Patch, Difficulty } from '@/API';
 import { useAuth } from '@/context/auth-context';
 import PatchFormModal from '@/components/PatchFormModal';
+import NewYearModal from '@/components/NewYearModal';
+import { patchDisplayName } from '@/lib/patchYears';
 import { listAllPatchOwners, listPatchesAdmin } from '@/graphql/custom-queries';
 import Link from 'next/link';
 const client = generateClient();
@@ -23,6 +25,7 @@ export default function AdminPage() {
   const [ownedPatchIds, setOwnedPatchIds] = useState<Set<string>>(new Set());
   const [editingPatch, setEditingPatch] = useState<Partial<Patch> | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [newYearPatch, setNewYearPatch] = useState<Patch | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const { user, isAdmin } = useAuth();
   const [selectedState, setSelectedState] = useState<string>('All');
@@ -41,7 +44,7 @@ export default function AdminPage() {
       selectedState === 'All' || patch.regions?.includes(selectedState);
 
     const matchesName =
-      patch.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false;
+      patchDisplayName(patch).toLowerCase().includes(searchTerm.toLowerCase());
 
     return matchesState && matchesName;
   });
@@ -110,6 +113,13 @@ export default function AdminPage() {
     });
     fetchPatches();
   };
+
+  // Only from the newest year, drafts included, so the same year isn't created twice.
+  const canStartNewYear = (patch: Patch) =>
+    !!patch.isYearly &&
+    !patches.some(
+      (p) => !!patch.seriesKey && p.seriesKey === patch.seriesKey && (p.startDate ?? '') > (patch.startDate ?? '')
+    );
 
   const handleEdit = (patch: Patch) => {
     setEditingPatch(patch);
@@ -194,6 +204,17 @@ export default function AdminPage() {
         />
       )}
 
+      {newYearPatch && (
+        <NewYearModal
+          patch={newYearPatch}
+          onClose={() => setNewYearPatch(null)}
+          onCreated={() => {
+            setNewYearPatch(null);
+            fetchPatches();
+          }}
+        />
+      )}
+
       <table className="w-full table-auto border border-collapse mb-4">
         <thead>
           <tr className="bg-gray-200">
@@ -213,7 +234,7 @@ export default function AdminPage() {
             <tr key={patch.id}>
 <td className="border px-4 py-2">
   <Link href={`/admin/patches/${patch.id}`} className="text-blue-600 underline">
-    {patch.name}
+    {patchDisplayName(patch)}
   </Link>
   {ownedPatchIds.has(patch.id) && (
     <span className="ml-2 text-xs px-2 py-0.5 rounded bg-green-100 text-green-800 font-medium">
@@ -249,6 +270,13 @@ export default function AdminPage() {
                 <button onClick={() => handleEdit(patch)} className="text-blue-600 underline">
                   Edit
                 </button><br/>
+                {canStartNewYear(patch) && (
+                  <>
+                    <button onClick={() => setNewYearPatch(patch)} className="text-blue-600 underline">
+                      Start new year
+                    </button><br/>
+                  </>
+                )}
                 <button onClick={() => handleDelete(patch.id)} className="text-red-600 underline">
                   Delete
                 </button>

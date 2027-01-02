@@ -1,4 +1,5 @@
 import type { AppSyncResolverHandler } from 'aws-lambda';
+import { otherEditionIds, patchDisplayName } from '../../../src/lib/patchYears';
 
 type RelatedPatchesArgs = {
   patchId: string;
@@ -78,6 +79,10 @@ const GQL_listPatches = `
         popularity
         isPurchasable
         status
+        seriesKey
+        yearLabel
+        startDate
+        endDate
       }
       nextToken
     }
@@ -143,6 +148,10 @@ interface PatchListItem {
   popularity: number | null;
   isPurchasable: boolean | null;
   status: string | null;
+  seriesKey: string | null;
+  yearLabel: string | null;
+  startDate: string | null;
+  endDate: string | null;
 }
 
 function isExcludedStatus(status: string | null | undefined): boolean {
@@ -193,8 +202,13 @@ export const handler: AppSyncResolverHandler<RelatedPatchesArgs, RelatedPatch[]>
     }),
   ]);
 
+  // Leave out past years, and every other year of this patch (its page links to them).
+  const notCurrent = otherEditionIds(allPatches);
+  const seriesKey = allPatches.find((p) => p.id === patchId)?.seriesKey;
+
   const scored = allPatches
     .filter((p) => p.id !== patchId && !isExcludedStatus(p.status))
+    .filter((p) => !notCurrent.has(p.id) && (!seriesKey || p.seriesKey !== seriesKey))
     .map((p) => {
       const regions = (p.regions ?? []).filter((r): r is string => !!r);
       const sharedRegionCount = regions.filter((r) => targetRegions.has(r)).length;
@@ -212,7 +226,7 @@ export const handler: AppSyncResolverHandler<RelatedPatchesArgs, RelatedPatch[]>
 
   return scored.slice(0, limit).map(({ patch, score }) => ({
     id: patch.id,
-    name: patch.name,
+    name: patchDisplayName(patch),
     description: patch.description,
     imageUrl: patch.imageUrl,
     regions: patch.regions,

@@ -3,11 +3,12 @@ import { Patch } from '@/API';
 import { PatchDisplay } from './PatchDisplay';
 import UserProgressOverlay from '@/components/UserProgressOverlay';
 import WishHeartButton from '@/components/WishHeartButton';
+import { patchDisplayName } from '@/lib/patchYears';
 
 export type PatchCardData = Pick<
   Patch,
   'id' | 'name' | 'description' | 'regions' | 'difficulty' | 'imageUrl' | 'hasPeaks' | 'hasTrails'
->;
+> & { yearLabel?: string | null };
 
 type Props = {
   patch: PatchCardData;
@@ -44,7 +45,7 @@ export function PatchCard({ patch, status = '', wishInit = false, onWishlistChan
     <Link href={`/patch/${patch.id}`} className="block h-full" data-testid="patch-card">
       <PatchDisplay
         imageUrl={patch.imageUrl}
-        name={patch.name as string}
+        name={patchDisplayName(patch)}
         description={patch.description}
         regions={patch.regions}
         difficulty={patch.difficulty}
